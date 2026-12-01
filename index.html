@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ColdChain Studio · Simulador On-Chain vs. Off-Chain</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2322d3ee'/%3E%3Cpath d='M12 4v16M5 7.8l14 8.4M19 7.8L5 16.2' stroke='%23041018' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M12 2v20M4.2 6.6l15.6 10.8M19.8 6.6L4.2 17.4M12 5l-2.2 2.2M12 5l2.2 2.2M12 19l-2.2-2.2M12 19l2.2-2.2M5.6 9.2l3-.4M5.6 9.2l.4-3M18.4 14.8l-3 .4M18.4 14.8l-.4 3M5.6 14.8l.4 3M5.6 14.8l3 .4M18.4 9.2l-.4-3M18.4 9.2l-3-.4" />
+      </svg>
+    </span>
+    <div class="brand-text">
+      <h1>ColdChain <span>Studio</span></h1>
+      <p>Trazabilidad térmica 2 °C – 8 °C · On-Chain vs. Off-Chain</p>
+    </div>
+  </div>
+
+  <div class="header-controls">
+    <div class="role-switch" role="group" aria-label="Rol activo durante la demo">
+      <button class="role-pill is-active" data-role="lab" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.2L4.8 17.2A2 2 0 0 0 6.6 20h10.8a2 2 0 0 0 1.8-2.8L14 8.2V3"/><path d="M7.5 14h9"/></svg>
+        <span>Laboratorio</span>
+      </button>
+      <button class="role-pill" data-role="carrier" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5h12v10H2zM14 9.5h4.2L21 12.5v4H14"/><circle cx="6.2" cy="18" r="1.9"/><circle cx="17.2" cy="18" r="1.9"/></svg>
+        <span>Transportista</span>
+      </button>
+      <button class="role-pill" data-role="hospital" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>Hospital</span>
+      </button>
+    </div>
+
+    <div class="segmented" role="group" aria-label="Modo de ejecución">
+      <button class="seg-btn is-active" data-mode="local" type="button" title="Reglas reales del contrato ejecutadas al instante, sin red">EVM Local</button>
+      <button class="seg-btn" data-mode="metamask" type="button" title="Firma transacciones reales contra tu contrato en testnet">MetaMask</button>
+    </div>
+
+    <button class="btn btn-code" id="btnCode" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+      Ver Código Solidity
+    </button>
+    <button class="btn btn-icon" id="btnReset" type="button" title="Reiniciar la demo" aria-label="Reiniciar la demo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6M20.5 3v5.5H15"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ═══════════ META MASK BAR ═══════════ -->
+<div class="mm-bar" id="mmBar" hidden>
+  <div class="mm-note"><span class="mm-dot"></span>MetaMask / Remix<span class="mm-sub">contrato desplegado en testnet</span></div>
+  <input id="mmAddress" class="input mm-input" placeholder="0x… dirección del contrato" spellcheck="false" autocomplete="off" />
+  <button id="btnConnect" class="btn btn-primary" type="button">Conectar wallet</button>
+  <span class="mm-status" id="mmStatus">Sin conexión</span>
+</div>
+
+<!-- ═══════════ FLOW / GUÍA NARRATIVA ═══════════ -->
+<section class="flow" aria-label="Guía narrativa paso a paso">
+  <ol class="flow-steps" id="flowSteps">
+    <li class="step" data-step="1">
+      <span class="step-num">1</span>
+      <span class="step-body"><span class="step-title">Creación</span><span class="step-sub">El laboratorio registra el lote</span></span>
+    </li>
+    <li class="step" data-step="2">
+      <span class="step-num">2</span>
+      <span class="step-body"><span class="step-title">Tránsito &amp; Sensores</span><span class="step-sub">Lecturas firmadas del transportista</span></span>
+    </li>
+    <li class="step" data-step="3">
+      <span class="step-num">3</span>
+      <span class="step-body"><span class="step-title">Validación 2–8 °C</span><span class="step-sub">El contrato audita cada lectura</span></span>
+    </li>
+    <li class="step" data-step="4">
+      <span class="step-num">4</span>
+      <span class="step-body"><span class="step-title">Entrega / Cuarentena</span><span class="step-sub">Hospital confirma o bloqueo</span></span>
+    </li>
+  </ol>
+  <p class="flow-guide"><span class="guide-tag">Guion</span><span id="flowGuide">Paso 1 — El laboratorio crea el lote: la identidad del batch queda anclada on-chain.</span></p>
+</section>
+
+<!-- ═══════════ WORKSPACE ═══════════ -->
+<main class="workspace">
+
+  <!-- ── CAPA ON-CHAIN ── -->
+  <section class="panel panel-chain" aria-label="Capa On-Chain">
+    <div class="panel-head">
+      <span class="panel-ico ico-chain" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10.5" rx="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/></svg>
+      </span>
+      <div class="panel-titles">
+        <h2>ON-CHAIN</h2>
+        <p>Smart Contract · estado inmutable</p>
+      </div>
+      <span class="chip chain-tag" id="chainTag">Local EVM</span>
+    </div>
+
+    <div class="chain-status">
+      <span class="state-badge s-none" id="stateBadge"><span class="dot"></span><span id="stateText">Sin lote</span></span>
+      <span class="batch-chip" id="batchLabel" title="ID del lote">—</span>
+    </div>
+
+    <div class="addr-list" id="addrList">
+      <div class="addr-row" data-role-row="lab">
+        <span class="role-tag tag-lab">LAB</span>
+        <span class="addr-name">Laboratorio</span>
+        <span class="addr mono" id="addrLab" title="">0x…</span>
+      </div>
+      <div class="addr-row" data-role-row="carrier">
+        <span class="role-tag tag-carrier">TRA</span>
+        <span class="addr-name">Transportista</span>
+        <span class="addr mono" id="addrCarrier" title="">0x…</span>
+      </div>
+      <div class="addr-row" data-role-row="hospital">
+        <span class="role-tag tag-hospital">HOS</span>
+        <span class="addr-name">Hospital</span>
+        <span class="addr mono" id="addrHospital" title="">0x…</span>
+      </div>
+    </div>
+
+    <div class="last-reading">
+      <div class="lr-head">
+        <span>Última lectura certificada</span>
+        <span class="lr-count" id="lrCount">0 lecturas</span>
+      </div>
+      <div class="lr-temp"><span id="lastTemp">—</span><small>°C</small></div>
+      <div class="lr-meta">
+        <div class="lr-meta-row"><span class="meta-k">timestamp</span><span class="meta-v" id="lastTs">—</span></div>
+        <div class="lr-meta-row"><span class="meta-k">SHA-256</span><span class="meta-v mono" id="lastSig" title="">—</span></div>
+      </div>
+    </div>
+
+    <div class="console">
+      <div class="console-head">
+        <span class="console-title"><span class="live-dot"></span>Consola de Eventos · EVM Logs</span>
+        <span class="console-hint">eventos + reverts</span>
+      </div>
+      <div class="log-body" id="evmLog" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ── CAPA OFF-CHAIN ── -->
+  <section class="panel panel-off" aria-label="Capa Off-Chain">
+    <div class="panel-head">
+      <span class="panel-ico ico-off" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.2" rx="8" ry="2.9"/><path d="M4 5.2v6.2c0 1.6 3.6 2.9 8 2.9s8-1.3 8-2.9V5.2M4 11.4v6.2c0 1.6 3.6 2.9 8 2.9s8-1.3 8-2.9v-6.2"/></svg>
+      </span>
+      <div class="panel-titles">
+        <h2>OFF-CHAIN</h2>
+        <p>Telemetría · alertas · reportes</p>
+      </div>
+      <span class="chip off-tag">gas ≈ 0</span>
+    </div>
+
+    <div class="off-grid">
+
+      <!-- Gráfica -->
+      <div class="sub-card chart-card">
+        <div class="sub-head">
+          <h3>Telemetría térmica en vivo</h3>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-band"></span>Zona segura 2–8 °C</span>
+            <span class="legend-item"><span class="legend-dot safe"></span>En rango</span>
+            <span class="legend-item"><span class="legend-dot breach"></span>Ruptura</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart"></canvas>
+        </div>
+        <div class="chart-stats">
+          <div class="chart-stat"><span id="statReadings">0</span><small>lecturas</small></div>
+          <div class="chart-stat"><span id="statSafe" class="txt-emerald">0</span><small>en rango</small></div>
+          <div class="chart-stat"><span id="statBreach" class="txt-red">0</span><small>rupturas</small></div>
+          <div class="chart-stat chart-stat-right"><span id="statLast" class="mono">—</span><small>última lectura</small></div>
+        </div>
+      </div>
+
+      <!-- Control del actor activo -->
+      <div class="sub-card controls-card">
+        <div class="sub-head">
+          <h3>Panel de control</h3>
+          <span class="active-role" id="activeRoleName">Laboratorio</span>
+        </div>
+        <div class="signer-line">Firmando como <span id="signerAddr" class="mono">—</span></div>
+
+        <!-- LAB -->
+        <div class="actor-panel" data-panel="lab">
+          <label class="field-label" for="batchInput">ID del lote</label>
+          <div class="field-row">
+            <input id="batchInput" class="input" value="VAC-101" placeholder="VAC-101" maxlength="32" spellcheck="false" />
+            <button id="btnCreate" class="btn btn-primary" type="button">Crear lote</button>
+          </div>
+          <p class="hint">El laboratorio ancla la identidad del lote on-chain.</p>
+        </div>
+
+        <!-- CARRIER -->
+        <div class="actor-panel" data-panel="carrier" hidden>
+          <div class="slider-head">
+            <label class="field-label" for="tempSlider">Temperatura del sensor</label>
+            <span class="temp-chip" id="tempValue">4.8 °C</span>
+          </div>
+          <input type="range" id="tempSlider" min="0" max="12" step="0.1" value="4.8" />
+          <div class="slider-scale"><span>0 °C</span><span class="scale-safe">seguro 2–8 °C</span><span>12 °C</span></div>
+          <div class="quick-row">
+            <button class="btn btn-soft" id="btnNormal" type="button">Normal · 4.8 °C</button>
+            <button class="btn btn-soft btn-soft-danger" id="btnBreach" type="button">Ruptura · 10.5 °C</button>
+          </div>
+          <button class="btn btn-primary btn-block" id="btnSendReading" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            Firmar y registrar lectura
+          </button>
+          <p class="hint">La temperatura viaja off-chain; on-chain solo se custodia la huella SHA-256.</p>
+        </div>
+
+        <!-- HOSPITAL -->
+        <div class="actor-panel" data-panel="hospital" hidden>
+          <div class="hospital-status" id="deliverHint">El hospital confirma la recepción del lote.</div>
+          <button class="btn btn-success btn-block" id="btnDeliver" type="button">
+            <span id="deliverIcon">✓</span>
+            <span id="deliverLabel">Confirmar recepción</span>
+          </button>
+          <p class="hint">Si el contrato está en cuarentena, la entrega se bloquea en el propio código.</p>
+        </div>
+      </div>
+
+      <!-- Alertas + reportes -->
+      <div class="sub-card alerts-card">
+        <div class="sub-head">
+          <h3>Alertas y auditoría</h3>
+          <span class="count-badge" id="alertCount">0</span>
+        </div>
+        <div class="alert-list" id="alertList">
+          <div class="empty-state small">Sin alertas — cadena de frío estable.</div>
+        </div>
+        <div class="report-actions">
+          <button class="btn btn-soft btn-xs" id="btnJson" type="button">Reporte JSON</button>
+          <button class="btn btn-soft btn-xs" id="btnTxt" type="button">Reporte TXT</button>
+          <button class="btn btn-outline btn-xs" id="btnVerify" type="button">Verificar SHA-256</button>
+        </div>
+      </div>
+
+      <!-- Historial -->
+      <div class="sub-card history-card">
+        <div class="sub-head">
+          <h3>Historial de lecturas <span class="sub-tag">off-chain</span></h3>
+          <span class="count-badge" id="historyCount">0</span>
+        </div>
+        <div class="history-wrap">
+          <table class="history-table">
+            <thead>
+              <tr><th>#</th><th>Hora</th><th>Temp.</th><th>Estado</th><th>Firma SHA-256</th><th title="Verificación de huella">SHA</th></tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+          <div class="empty-state" id="historyEmpty">Las lecturas firmadas aparecerán aquí en cuanto el sensor envíe telemetría.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<!-- ═══════════ MODAL CÓDIGO ═══════════ -->
+<div class="modal" id="codeModal" hidden role="dialog" aria-modal="true" aria-label="Código Solidity">
+  <div class="modal-backdrop" data-close-code></div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-titles">
+        <h2>ColdChainTracker.sol</h2>
+        <p>Listo para Remix · la línea resaltada es la que ejecuta tu última acción</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-soft btn-xs" id="btnCopyCode" type="button">Copiar</button>
+        <button class="btn btn-soft btn-xs" id="btnDownloadSol" type="button">Descargar .sol</button>
+        <button class="btn btn-icon btn-xs" id="btnCloseCode" type="button" title="Cerrar" aria-label="Cerrar">×</button>
+      </div>
+    </div>
+    <div class="code-scroll" id="codeScroll"><pre class="sol-code" id="solCode"></pre></div>
+    <div class="modal-foot">
+      <span class="foot-k">Constructor</span>
+      <code class="mono" id="ctorArgs">0x4a17…21de2, 0x7c3e…ef0d1, 0x9f08…d5f80</code>
+      <span class="foot-note">Pega las 3 direcciones (LAB, TRANSPORTISTA, HOSPITAL) al desplegar en Remix.</span>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script src="contract-source.js"></script>
+<script src="chain-sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
