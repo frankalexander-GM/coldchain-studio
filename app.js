@@ -1,8 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════
-   ColdChain Studio — Aplicación
-   Modo EVM Local  : reglas exactas del contrato en JavaScript
-   Modo MetaMask   : transacciones reales contra tu contrato
-   ═══════════════════════════════════════════════════════════════ */
+
 (() => {
   'use strict';
 
@@ -48,8 +44,6 @@
   const SVG_LOCK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5v-3a3.5 3.5 0 0 1 7 0v3"/></svg>';
   const SVG_CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>';
 
-  // ─────────────────────────── Helpers ───────────────────────────
-
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -83,8 +77,6 @@
     return msg.replace(/^.*execution reverted:?\s*/i, 'revert: ').slice(0, 220);
   }
 
-  // ─────────────────────────── Estado ───────────────────────────
-
   const sim = new ColdChainSim(ADDRESSES);
 
   const S = {
@@ -108,8 +100,6 @@
       readingCount: 0,
     };
   }
-
-  // ─────────────────────────── Elementos ───────────────────────────
 
   const els = {
     roleBtns: $$('.role-pill'),
@@ -190,8 +180,6 @@
   let lineEls = [];
   let codeRendered = false;
 
-  // ─────────────────────────── Rol / firmante ───────────────────────────
-
   function currentActor() {
     if (S.mode === 'metamask') return S.mm.account || '0x…(conecta tu wallet)';
     return ADDRESSES[S.role];
@@ -228,8 +216,6 @@
         : 'Modo EVM Local activo · blockchain simulada y determinística.',
     });
   }
-
-  // ─────────────────────────── Render: cadena ───────────────────────────
 
   function renderChain() {
     const st = S.chain;
@@ -278,8 +264,6 @@
     els.signerAddr.title = currentActor();
   }
 
-  // ─────────────────────────── Render: flujo ───────────────────────────
-
   function renderFlow() {
     const st = S.chain;
     let classes;
@@ -305,8 +289,6 @@
     if (st.state === 2) return 'Paso 4 — Ruptura de frío detectada: QuarantineTriggered congeló el lote y la entrega quedó bloqueada en el contrato.';
     return 'Paso 4 — Entrega confirmada: el hospital firmó la recepción; el lote quedó Entregado on-chain.';
   }
-
-  // ─────────────────────────── Render: entrega ───────────────────────────
 
   function renderDeliver() {
     const st = S.chain;
@@ -344,8 +326,6 @@
     }
   }
 
-  // ─────────────────────────── Render: estadísticas ───────────────────────────
-
   function renderStats() {
     const total = S.readings.length;
     const safe = S.readings.filter((r) => inRange(r.tempCenti)).length;
@@ -355,8 +335,6 @@
     const last = S.readings[S.readings.length - 1];
     els.statLast.textContent = last ? fmtTemp(last.tempCenti) + ' °C' : '—';
   }
-
-  // ─────────────────────────── Render: historial ───────────────────────────
 
   function renderHistory() {
     const n = S.readings.length;
@@ -378,8 +356,6 @@
     }).join('');
   }
 
-  // ─────────────────────────── Render: alertas ───────────────────────────
-
   function renderAlerts() {
     els.alertCount.textContent = String(S.alerts.length);
     if (!S.alerts.length) {
@@ -400,8 +376,6 @@
     if (S.alerts.length > 30) S.alerts.length = 30;
     renderAlerts();
   }
-
-  // ─────────────────────────── Render: gráfica ───────────────────────────
 
   function drawChart() {
     const canvas = els.chart;
@@ -427,11 +401,9 @@
     const y = (t) => m.t + ih - ((t - lo) / (hi - lo)) * ih;
     const x = (i) => m.l + (readings.length <= 1 ? iw / 2 : (i / (readings.length - 1)) * iw);
 
-    // Banda segura 2–8 °C
     ctx.fillStyle = 'rgba(52,211,153,0.09)';
     ctx.fillRect(m.l, y(8), iw, Math.max(0, y(2) - y(8)));
 
-    // Rejilla + etiquetas
     ctx.font = '9px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
@@ -473,7 +445,6 @@
       breach: !inRange(r.tempCenti),
     }));
 
-    // Área bajo la curva
     const grad = ctx.createLinearGradient(0, m.t, 0, m.t + ih);
     grad.addColorStop(0, 'rgba(34,211,238,0.16)');
     grad.addColorStop(1, 'rgba(34,211,238,0)');
@@ -485,7 +456,6 @@
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Línea
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.strokeStyle = 'rgba(34,211,238,0.9)';
@@ -495,7 +465,6 @@
     ctx.stroke();
     ctx.shadowBlur = 0;
 
-    // Puntos
     pts.forEach((p, i) => {
       const last = i === pts.length - 1;
       if (p.breach) {
@@ -517,7 +486,6 @@
       ctx.shadowBlur = 0;
     });
 
-    // Etiquetas de tiempo
     ctx.font = '9px "JetBrains Mono", monospace';
     ctx.fillStyle = '#475569';
     ctx.textBaseline = 'top';
@@ -538,8 +506,6 @@
     renderAlerts();
     drawChart();
   }
-
-  // ─────────────────────────── Consola EVM ───────────────────────────
 
   function addLogLine({ cls = '', pill = 'INFO', text = '', block = '', time = nowHM() }) {
     const empty = els.evmLog.querySelector('.log-empty');
@@ -669,8 +635,6 @@
     renderAll();
   }
 
-  // ─────────────────────────── Highlights del código ───────────────────────────
-
   const HIGHLIGHTS = {
     createBatch: ['function createBatch', 'emit BatchCreated'],
     recordTemperature: ['function recordTemperature', 'emit TemperatureRecorded'],
@@ -715,8 +679,6 @@
       lineEls[first].scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   }
-
-  // ─────────────────────────── Modal código ───────────────────────────
 
   const TOKEN_RE = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(\b(?:pragma|solidity|contract|function|modifier|constructor|event|emit|require|revert|if|else|return|public|private|external|internal|pure|view|payable|constant|immutable|memory|calldata|storage|indexed|enum|struct|returns|msg|block|new|this|true|false|override|unchecked|assembly)\b)|(\b(?:uint256|uint64|uint32|int16|uint8|uint|int|bytes32|address|string|bool|bytes)\b)|(\b\d[\d_]*\b)/g;
 
@@ -776,8 +738,6 @@
     document.body.classList.remove('modal-open');
   }
 
-  // ─────────────────────────── Toasts ───────────────────────────
-
   function toast(kind, title, msg) {
     const icons = { success: '✓', error: '!', warn: '!', info: 'i' };
     const el = document.createElement('div');
@@ -793,8 +753,6 @@
       setTimeout(() => el.remove(), 320);
     }, 4200);
   }
-
-  // ─────────────────────────── Acciones: local ───────────────────────────
 
   function setBusy(v) {
     S.busy = v;
@@ -826,8 +784,6 @@
     }
   }
 
-  // ─────────────────────────── Acciones: MetaMask ───────────────────────────
-
   async function mmTx(fnName, args, label) {
     if (!S.mm.contract) {
       toast('warn', 'MetaMask no conectado', 'Pega la dirección del contrato y pulsa «Conectar wallet».');
@@ -846,7 +802,7 @@
       });
       for (const lg of receipt.logs) {
         let parsed = null;
-        try { parsed = S.mm.contract.interface.parseLog(lg); } catch (_) { /* log ajeno */ }
+        try { parsed = S.mm.contract.interface.parseLog(lg); } catch (_) {   }
         if (!parsed) continue;
         handleEvent({
           type: parsed.name,
@@ -885,7 +841,7 @@
       if (S.chain.exists) els.batchInput.value = S.chain.batchId;
       renderAll();
     } catch (_) {
-      /* lectura fallida: dejamos el estado visible */
+
     }
   }
 
@@ -910,7 +866,7 @@
       await provider.send('eth_requestAccounts', []);
       const signer = await provider.getSigner();
       const contract = new ethers.Contract(addr, ABI, signer);
-      await contract.lab(); // valida que el contrato responda
+      await contract.lab();
       const account = await signer.getAddress();
       const net = await provider.getNetwork();
 
@@ -944,8 +900,6 @@
     }
   }
 
-  // ─────────────────────────── Acciones públicas ───────────────────────────
-
   async function actCreate() {
     if (S.busy) return;
     const batchId = els.batchInput.value.trim();
@@ -972,8 +926,6 @@
     if (S.mode === 'metamask') return mmTx('confirmDelivery', [], 'confirmDelivery()');
     return localTx('deliver', {}, 'confirmDelivery()');
   }
-
-  // ─────────────────────────── Auditoría y reportes ───────────────────────────
 
   async function verifyReadings(silent) {
     let ok = 0;
@@ -1119,8 +1071,6 @@
     toast('success', `Reporte ${kind.toUpperCase()} descargado`, 'Incluye la verificación SHA-256 contra la blockchain.');
   }
 
-  // ─────────────────────────── Reinicio ───────────────────────────
-
   function resetView(announce) {
     S.readings = [];
     S.alerts = [];
@@ -1143,8 +1093,6 @@
         S.mode === 'local' ? 'Puedes empezar otra vez desde el Paso 1.' : 'El contrato desplegado no fue modificado.');
     }
   }
-
-  // ─────────────────────────── Eventos UI ───────────────────────────
 
   function bind() {
     els.roleBtns.forEach((btn) => btn.addEventListener('click', () => setRole(btn.dataset.role)));
@@ -1218,8 +1166,6 @@
       return ok;
     }
   }
-
-  // ─────────────────────────── Init ───────────────────────────
 
   function init() {
     bind();

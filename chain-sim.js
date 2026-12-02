@@ -1,5 +1,5 @@
-// ColdChain EVM Sim — réplica exacta en JavaScript de las reglas de ColdChainTracker.sol.
-// Se usa en el navegador (window.*) y en Node (module.exports) para pruebas.
+
+
 (function (root) {
   'use strict';
 
@@ -35,7 +35,7 @@
 
     reset() {
       this.batchId = '';
-      this.state = 0; // Created
+      this.state = 0;
       this.readingCount = 0;
       this.lastReading = null;
       this.block = 18240115;
@@ -114,7 +114,7 @@
       );
 
       if (tempCenti < MIN_TEMP_CENTI || tempCenti > MAX_TEMP_CENTI) {
-        this.state = 2; // InQuarantine
+        this.state = 2;
         events.push(
           this._emit(
             'QuarantineTriggered',
@@ -152,7 +152,6 @@
     }
   }
 
-  // ─────────────────────────── SHA-256 ───────────────────────────
   const K = new Uint32Array([
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
     0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -220,13 +219,12 @@
         const digest = await root.crypto.subtle.digest('SHA-256', data);
         return '0x' + toHex(new Uint8Array(digest));
       } catch (_) {
-        /* fallback abajo */
+
       }
     }
     return '0x' + sha256Bytes(data);
   }
 
-  // Payload exacto que firma el transportista off-chain (misma cadena para verificar).
   function buildPayload(batchId, tempCenti, timestamp, actor) {
     const id = String(batchId || 'SIN-LOTE');
     const who = String(actor || '0x0').toLowerCase();

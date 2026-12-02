@@ -1,4 +1,4 @@
-// Generado desde ColdChainTracker.sol — no editar a mano.
+
 window.COLDCHAIN_SOLIDITY = String.raw`// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
